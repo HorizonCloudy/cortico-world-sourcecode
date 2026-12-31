@@ -1,0 +1,35 @@
+{
+  "name": "cortico-world-sourcecode",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cortico World: manage local source-code repositories with read-only defaults, opt-in writes, and full git/gh command support.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./src/index.ts",
+  "cortico": {
+    "kind": "world",
+    "api": 6,
+    "displayName": "Sourcecode Repos",
+    "describe": "describe.json",
+    "webUiClient": "web/panel.js",
+    "webUiStyle": "web/panel.css",
+    "tags": ["read", "write"],
+    "locales": {
+      "zh": {
+        "displayName": "源码仓库管理",
+        "description": "管理本地源码仓库目录：默认只读，显式开启后才允许克隆、更新、删除与写入；完整支持 git / gh 命令。"
+      },
+      "en": {
+        "displayName": "Sourcecode Repos",
+        "description": "Manage local source-code repositories. Read-only by default; cloning, updating, deleting and writing require explicit opt-in; full git/gh support."
+      }
+    }
+  },
+  "files": ["src", "web", "describe.json", "README.md"],
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "describe": "node scripts/generate-describe.ts"
+  }
+}

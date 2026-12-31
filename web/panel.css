@@ -1,0 +1,61 @@
+/* Sourcecode Repos panel. Colours come from host theme variables. */
+.sc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px;
+  color: var(--fg, inherit);
+  min-width: 0;
+}
+
+.sc-policy,
+.sc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sc-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(127, 127, 127, .35));
+  background: var(--bg-soft, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+.sc-btn:hover:not(:disabled) { border-color: var(--accent, currentColor); }
+.sc-btn:disabled { opacity: .45; cursor: default; }
+
+.sc-status { font-size: 12px; opacity: .75; }
+.sc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.sc-muted { opacity: .6; }
+.sc-bad { color: var(--danger, #c0392b); font-size: 12px; }
+
+.sc-pill {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(127, 127, 127, .35));
+  white-space: nowrap;
+}
+.sc-ok { border-color: var(--ok, #2e7d32); }
+.sc-warn { border-color: var(--warn, #b7791f); }
+
+.sc-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line, rgba(127, 127, 127, .25));
+}
+
+.sc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line, rgba(127, 127, 127, .2));
+  font-size: 12px;
+}
+.sc-name { font-weight: 600; min-width: 140px; }

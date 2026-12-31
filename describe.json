@@ -1,0 +1,339 @@
+{
+  "tools": [
+    {
+      "name": "sourcecode_list",
+      "description": "列出源码根目录下的仓库（只读）。支持分页 limit/offset；includeDirs=true 同时列出非 git 顶层目录（标记 hasGit=false）。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "detailed": {
+            "type": "boolean"
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "includeDirs": {
+            "type": "boolean"
+          }
+        }
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "列出已管理的源码仓库",
+        "en": "List managed source repositories"
+      }
+    },
+    {
+      "name": "sourcecode_inspect",
+      "description": "查看某个仓库/目录的只读信息：路径、是否有 .git、可选 git status 与最近提交、文件树。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "gitStatus": {
+            "type": "boolean"
+          },
+          "treeDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "查看仓库状态与文件树",
+        "en": "Inspect a repository"
+      }
+    },
+    {
+      "name": "sourcecode_read",
+      "description": "读取源码根目录内一个文本文件（只读，默认上限 256 KiB）。二进制文件拒绝；疑似密钥/凭据文件会返回 sensitive 标记与 warning。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048576
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "读取仓库内的文本文件",
+        "en": "Read a text file in a repository"
+      }
+    },
+    {
+      "name": "sourcecode_policy",
+      "description": "查看当前读写策略与允许的源码根目录。写操作默认关闭。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "tags": [
+        "read"
+      ],
+      "summary": {
+        "zh": "查看读写权限策略",
+        "en": "Show current read/write policy"
+      }
+    },
+    {
+      "name": "sourcecode_write",
+      "description": "写入或覆盖源码根目录内的文本文件。默认禁止；需 allowWrite=true 且 confirm=true。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "createDirs": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "写入文本文件（默认禁止）",
+        "en": "Write a text file (denied by default)"
+      }
+    },
+    {
+      "name": "sourcecode_clone",
+      "description": "克隆远程 git 仓库到源码根目录的直接子目录。默认禁止；需 allowWrite=true 且 confirm=true。仅接受 https/http/ssh/git@ 地址。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "depth": {
+            "type": "integer"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url",
+          "name"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "克隆仓库（默认禁止）",
+        "en": "Clone a repository (denied by default)"
+      }
+    },
+    {
+      "name": "sourcecode_update",
+      "description": "更新单个仓库：默认 git fetch --prune + git merge --ff-only；工作区 dirty 时自动跳过。需 allowWrite=true 且 confirm=true。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fetch",
+              "pull"
+            ]
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "更新单个仓库（仅快进）",
+        "en": "Update one repository (fast-forward only)"
+      }
+    },
+    {
+      "name": "sourcecode_sync",
+      "description": "批量自动更新已管理仓库，跳过 dirty 仓库；默认每批 50 个，可用 limit 分批。需 allowWrite=true、allowAutoWrite=true 且 confirm=true。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fetch",
+              "pull"
+            ]
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        }
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "批量自动更新仓库",
+        "en": "Batch update all repositories"
+      }
+    },
+    {
+      "name": "sourcecode_delete",
+      "description": "将源码根目录下的直接子目录移入 .sourcecode-trash 隔离区（不永久删除）。默认禁止；需 allowWrite、allowDestructive 与 confirm=true。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "隔离删除仓库（默认禁止）",
+        "en": "Quarantine-delete a repository (denied by default)"
+      }
+    },
+    {
+      "name": "git_run",
+      "description": "在源码根目录（或指定 repo）执行任意 git 命令，参数用数组传递，不经过 shell。只读子命令默认放行；写/破坏性子命令按策略要求授权。禁止 -c/--git-dir/--work-tree/-C 等绕过参数。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "repo": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "args"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "执行 git 命令（按风险分级）",
+        "en": "Run a git command with risk-based policy"
+      }
+    },
+    {
+      "name": "gh_run",
+      "description": "执行任意 gh (GitHub CLI) 命令，参数用数组传递，不经过 shell。只读子命令默认放行；写/删除类按策略要求授权。禁止 --exec。",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "repo": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "args"
+        ]
+      },
+      "tags": [
+        "act"
+      ],
+      "summary": {
+        "zh": "执行 gh 命令（按风险分级）",
+        "en": "Run a gh command with risk-based policy"
+      }
+    }
+  ],
+  "events": []
+}
